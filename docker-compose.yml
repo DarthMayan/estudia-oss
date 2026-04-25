@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: estudia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: estudia123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - estudia-net
+
+  nextcloud:
+    image: nextcloud:27
+    container_name: estudia-nextcloud
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: estudia123
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost
+    volumes:
+      - nextcloud_data:/var/www/html
+    depends_on:
+      - postgres
+    networks:
+      - estudia-net
+
+  ollama:
+    image: ollama/ollama
+    container_name: estudia-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - estudia-net
+
+volumes:
+  postgres_data:
+  nextcloud_data:
+  ollama_data:
+
+networks:
+  estudia-net:
+    driver: bridge
